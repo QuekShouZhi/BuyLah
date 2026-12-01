@@ -13,7 +13,7 @@
 ## 2. Recommended Fast-Track Tech Stack
 | Layer | Technology | Why It Fits Speed + Analytics |
 | :--- | :--- | :--- |
-| **Mobile UI** | Flutter (Dart) + Riverpod | Single codebase for iOS/Android; fast iteration. |
+| **Mobile UI** | Flutter (Dart) + BLoC (`flutter_bloc`) | Single codebase for iOS/Android; fast iteration. |
 | **Charts** | `fl_chart` | Interactive Donut charts & 6-month trend bar charts. |
 | **Database** | **Supabase (PostgreSQL)** + Drift/SQLite cache | Real relational SQL database for analytics views, Window Functions, and direct Python/BI connection. |
 | **AI / OCR** | Gemini API (Multimodal) | Extracts structured JSON from messy MY/SG receipts (EN/ZH/BM mixed) + powers "What is this?" visual lookup. |
@@ -23,7 +23,66 @@
 
 ---
 
-## 3. UI/UX Design Tokens (Synced with Prototype)
+## 3. Architecture Rules (STRICT)
+Follows Flutter's official app architecture ([case study](https://docs.flutter.dev/app-architecture/case-study)): layered `ui` / `domain` / `data`, UI organized **by feature**, data organized **by type**. State management is **BLoC** (`flutter_bloc` + `equatable`) in the role the official guide gives to view models.
+
+### Folder structure
+```
+lib/
+├── main.dart                       # runApp + dependency injection (providers)
+├── config/                         # environment, constants, API keys setup
+├── routing/                        # router (when added)
+├── ui/
+│   ├── core/
+│   │   ├── themes/                 # app_theme.dart
+│   │   ├── localization/           # app_strings.dart (EN / ZH / MS)
+│   │   └── ui/                     # shared widgets used by several features
+│   └── <feature_name>/             # dashboard, shopping_list, item_category, scanner, ...
+│       ├── bloc/
+│       │   ├── <feature>_bloc.dart     # BLoC: business logic, handles events, emits states
+│       │   ├── <feature>_event.dart    # Events (triggers), `part of '<feature>_bloc.dart'`
+│       │   └── <feature>_state.dart    # State (store of everything the UI shows), `part of`
+│       └── widgets/
+│           ├── <feature>_screen.dart   # The one screen: BlocBuilder / BlocListener + layout
+│           └── <descriptive_name>.dart # Feature-specific widgets
+├── domain/
+│   └── models/<model_name>.dart    # App data types (entities) shared by data and ui
+├── data/
+│   ├── repositories/               # <name>_repository.dart (interface) + <name>_repository_mock.dart / _remote.dart
+│   ├── services/                   # <name>_service.dart (Supabase client, Gemini API, geolocator, ...)
+│   └── model/                      # <api_model>.dart (raw API / DB shapes, if different from domain)
+└── utils/
+test/                               # mirrors lib/ (e.g. test/ui/dashboard/bloc/dashboard_bloc_test.dart)
+testing/                            # fakes and mocks shared by tests
+```
+A feature with no screen (e.g. `settings`) only has `bloc/`.
+
+### Naming
+- Files are `snake_case`; class names mirror the file name in PascalCase. `item_category_bloc.dart` → `ItemCategoryBloc`, `ItemCategoryEvent`, `ItemCategoryState`; `item_category_screen.dart` → `ItemCategoryScreen`; `category_card.dart` → `CategoryCard` (no `_widget` suffix).
+- Events are named `<Feature><Thing><PastTenseVerb>`, e.g. `ShoppingListItemAdded`. Each bloc loads its data with a `<Feature>Started` event.
+- Repositories: interface `GroceryRepository`; implementations add a suffix, e.g. `GroceryRepositoryMock` now, `GroceryRepositoryRemote` (Supabase) later.
+
+### Layer rules
+- **Screen (UI):** knows only its own bloc (plus `SettingsBloc` for language/currency). It never calls a repository or service.
+- **BLoC:** belongs to one feature and depends on one or more repositories, passed in the constructor and stored in private final fields (`required this._repository`).
+- **Repository:** the single source of truth for a type of data; depends on services via the constructor; can be used by many blocs.
+- **Service:** wraps one external source; used by many repositories and knows nothing about them.
+- **No data in the UI:** widgets never hold dummy or business data. They read bloc state and dispatch events. Placeholder data lives only in `GroceryRepositoryMock`.
+- Cross-feature actions (e.g. a scanned receipt updating the dashboard and switching tab) are wired in the screen with `BlocListener` or a callback, not inside child widgets.
+- Local `setState` is only for ephemeral UI (text controllers, selected chip, chart toggle).
+
+### Dependency injection (in `lib/main.dart`)
+- Services and repositories are provided at the top with `RepositoryProvider` (register by interface type, e.g. `RepositoryProvider<GroceryRepository>`), and read dependencies with `context.read()`.
+- All `BlocProvider` registrations MUST live inside one `MultiBlocProvider` in `lib/main.dart` because tabs share state (dashboard, scanner, shopping list). Each bloc receives its repositories via `context.read<...>()`.
+
+### Imports
+Prefer relative imports within `lib/` or consistent package imports matching `pubspec.yaml`. Use `package:material_ui/material_ui.dart` (not the deprecated `package:flutter/material.dart`).
+
+> **Migration note:** the code currently under `lib/features/`, `lib/core/` and `lib/models/` predates this convention. When touching a file, move it to the layout above (see "Folder structure"). Do not mix both layouts for new code.
+
+---
+
+## 4. UI/UX Design Tokens (Synced with Prototype)
 Claude Code should strictly follow these visual tokens when generating Flutter widgets:
 - **Primary Brand:** Emerald `#059669` (gradients to Teal `#0D9488`)
 - **Background:** Warm Alabaster `#F7F9F8`
@@ -34,7 +93,7 @@ Claude Code should strictly follow these visual tokens when generating Flutter w
 
 ---
 
-## 4. Data Analytics Portfolio Features (Interview Standouts)
+## 5. Data Analytics Portfolio Features (Interview Standouts)
 To make **BuyLah** a strong talking point in a Data Analytics interview, treat the app as an **end-to-end data product**—from messy raw ingestion (OCR receipts) to clean modeling, SQL analytics, and predictive insights.
 
 ### A. Clean Relational Data Model (PostgreSQL / Supabase)
@@ -70,9 +129,9 @@ Keep a `/analytics` directory inside the repo containing:
 
 ---
 
-## 5. Fast-Track Build Roadmap (2–3 Weeks)
+## 6. Fast-Track Build Roadmap (2–3 Weeks)
 - **Sprint 1 (Days 1–3) — App Shell & Dashboard:**
-  - Run `flutter create .`, set up folder structure (`features/dashboard`, `features/buylist`, `features/scanner`, `features/analytics`).
+  - Run `flutter create .`, set up folder structure (`ui/dashboard`, `ui/shopping_list`, `ui/item_category`, `ui/scanner`, `ui/analytics`).
   - Implement Theme, EN/ZH/BM localization, MYR/SGD toggle, Bottom Nav, and interactive Donut + 6-Month Bar charts (`fl_chart`).
 - **Sprint 2 (Days 4–7) — Database, Manual Cash & Buy List:**
   - Connect Supabase PostgreSQL with the normalized schema above.
@@ -86,6 +145,6 @@ Keep a `/analytics` directory inside the repo containing:
 
 ---
 
-## 6. Workflow: Using Gemini + Claude Code Together
+## 7. Workflow: Using Gemini + Claude Code Together
 - **Use Gemini (here) for:** Architecture decisions, SQL/analytics design, prompt engineering for Gemini OCR, UI/UX ideation, and reviewing interview talking points.
 - **Use Claude Code (in your terminal) for:** Running `flutter create .`, scaffolding files, implementing features sprint-by-sprint, fixing Dart compiler/dependency errors, and writing unit tests directly in your repo.
