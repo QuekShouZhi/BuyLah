@@ -1,0 +1,91 @@
+# BuyLah — Project Blueprint & AI Coding Guide
+
+## 1. Project Overview
+**BuyLah** is a trilingual (**English, Mandarin, Malay**) Flutter mobile app for daily grocery tracking in **Malaysia (MYR)** and **Singapore (SGD)**—supporting both major supermarkets (Lotus's, Jaya Grocer, 99 Speedmart, NTUC FairPrice, Sheng Siong) and cash-only wet markets (*pasar pagi*).
+
+- **Target Audience:** Ages 18–60+ (homemakers/housewives & daily shoppers).
+- **Dual Goal:**
+  1. Ship a polished, daily-usable mobile app rapidly using **Flutter**.
+  2. Showcase production-grade **Data Analytics & Data Engineering** skills (SQL, data modeling, forecasting, price inflation tracking) for upcoming data analytics interviews.
+
+---
+
+## 2. Recommended Fast-Track Tech Stack
+| Layer | Technology | Why It Fits Speed + Analytics |
+| :--- | :--- | :--- |
+| **Mobile UI** | Flutter (Dart) + Riverpod | Single codebase for iOS/Android; fast iteration. |
+| **Charts** | `fl_chart` | Interactive Donut charts & 6-month trend bar charts. |
+| **Database** | **Supabase (PostgreSQL)** + Drift/SQLite cache | Real relational SQL database for analytics views, Window Functions, and direct Python/BI connection. |
+| **AI / OCR** | Gemini API (Multimodal) | Extracts structured JSON from messy MY/SG receipts (EN/ZH/BM mixed) + powers "What is this?" visual lookup. |
+| **Voice & Geo** | `speech_to_text` + `geolocator` | Hands-free note/cash entry + 3–5 min dwell-time market detection. |
+| **Localization** | `flutter_localizations` (`.arb` files) | Native EN / ZH / BM switching + MYR/SGD currency formatting. |
+| **Analytics Folder** | `/analytics` (SQL + Python/Pandas) | Dedicated portfolio folder for interview walkthroughs. |
+
+---
+
+## 3. UI/UX Design Tokens (Synced with Prototype)
+Claude Code should strictly follow these visual tokens when generating Flutter widgets:
+- **Primary Brand:** Emerald `#059669` (gradients to Teal `#0D9488`)
+- **Background:** Warm Alabaster `#F7F9F8`
+- **Card Surface:** Pure White `#FFFFFF`, `BorderRadius.circular(24)`, subtle elevation shadow
+- **Accent (Reminders / Voice):** Warm Amber `#F59E0B`
+- **Accent (Manual Cash / No Receipt):** Sky Blue `#0284C7`
+- **Accessibility (18–60++):** Minimum `14sp` body text, `48dp+` tap targets, clear text labels under every bottom nav icon, and a global **Large Text Mode** scale toggle.
+
+---
+
+## 4. Data Analytics Portfolio Features (Interview Standouts)
+To make **BuyLah** a strong talking point in a Data Analytics interview, treat the app as an **end-to-end data product**—from messy raw ingestion (OCR receipts) to clean modeling, SQL analytics, and predictive insights.
+
+### A. Clean Relational Data Model (PostgreSQL / Supabase)
+Avoid dumping everything into a flat NoSQL document. Use a clean normalized schema:
+- `stores` (`id`, `name`, `country` [MY/SG], `store_type` [supermarket/wet_market], `lat`, `lng`)
+- `transactions` (`id`, `store_id`, `source` [receipt_ocr/manual_cash], `currency` [MYR/SGD], `total_amount`, `purchased_at`)
+- `categories` (`id`, `slug`, `name_en`, `name_zh`, `name_ms`, `color_hex`)
+- `normalized_products` (`id`, `canonical_name`, `category_id`, `standard_unit` [kg/L/pack])
+- `line_items` (`id`, `transaction_id`, `raw_ocr_text`, `normalized_product_id`, `quantity`, `unit_price`, `line_total`)
+- `geofence_events` (`id`, `store_id`, `entered_at`, `exited_at`, `dwell_minutes`, `converted_to_log` [boolean])
+
+> **Interview Talking Point (Data Cleaning):** Explain how you solved **entity resolution across 3 languages**—mapping cryptic receipt strings like `"FF MILK 2L"`, `"SUSU SEGAR 2L"`, and `"鲜奶"` into a single `normalized_product_id` so price comparisons stay accurate.
+
+### B. High-Impact Analytics Features to Build
+1. **Personal Grocery Inflation Index (Personal CPI):**
+   - Track unit-price changes of staple items (eggs, cooking oil, rice, milk) over time using SQL Window Functions (`LAG()`, rolling averages).
+   - *In-app insight:* `"Your staple basket rose +4.2% over the last 3 months."`
+2. **Cross-Store Basket Arbitrage (MY & SG):**
+   - Compare average unit prices across stores (e.g., NTUC FairPrice vs. Sheng Siong, or Lotus's vs. 99 Speedmart).
+   - *In-app insight:* `"Buying Chicken & Oil at Store A saves ~RM 14/month."`
+3. **End-of-Month Spend Forecasting & Anomaly Detection:**
+   - Project month-end spending based on current burn rate and historical day-of-week patterns; flag category spend spikes (`> 1.5x` historical average).
+4. **Restock Cadence Prediction:**
+   - Calculate median days between purchases per `normalized_product_id` to auto-suggest items on the **Buy List** before the user runs out.
+5. **Geofence Conversion Funnel (Product Analytics):**
+   - Measure how often a verified `> 3 min` market visit converts into a logged transaction vs. dismissed notifications—a classic **Product Analytics** metric interviewers love.
+
+### C. Dedicated `/analytics` Folder for Your Interview
+Keep a `/analytics` directory inside the repo containing:
+- `01_schema_and_views.sql` — PostgreSQL views using **CTEs & Window Functions** (Personal CPI, Store Price Index, Restock Intervals).
+- `02_seed_synthetic_data.py` — Script generating 6–12 months of realistic MY/SG grocery data so your charts and dashboards look rich immediately.
+- `03_eda_and_forecasting.ipynb` — Jupyter Notebook (Pandas + Matplotlib/Plotly) covering spend seasonality, inflation trends, and Market Basket Analysis (frequently bought together items).
+
+---
+
+## 5. Fast-Track Build Roadmap (2–3 Weeks)
+- **Sprint 1 (Days 1–3) — App Shell & Dashboard:**
+  - Run `flutter create .`, set up folder structure (`features/dashboard`, `features/buylist`, `features/scanner`, `features/analytics`).
+  - Implement Theme, EN/ZH/BM localization, MYR/SGD toggle, Bottom Nav, and interactive Donut + 6-Month Bar charts (`fl_chart`).
+- **Sprint 2 (Days 4–7) — Database, Manual Cash & Buy List:**
+  - Connect Supabase PostgreSQL with the normalized schema above.
+  - Build **Manual Cash Bottom Sheet** (+RM5/+10/+20/+50 quick chips + voice) and **To-Buy List** with checklist sync.
+- **Sprint 3 (Days 8–11) — AI Receipt OCR & Visual Lookup:**
+  - Integrate Gemini API to parse receipt photos into structured JSON (`store`, `items[]`, `normalized_name`, `category`, `unit_price`).
+  - Build **"What is this?"** camera + voice lookup screen.
+- **Sprint 4 (Days 12–15) — Geofencing & Data Analytics Showcase:**
+  - Implement 3–5 min dwell-time geofence guard + exit-market spending prompt.
+  - Add the **Insights / Analytics** screen (Personal CPI + Store Price Comparison) and populate `/analytics` with SQL views + Jupyter Notebook for your interview.
+
+---
+
+## 6. Workflow: Using Gemini + Claude Code Together
+- **Use Gemini (here) for:** Architecture decisions, SQL/analytics design, prompt engineering for Gemini OCR, UI/UX ideation, and reviewing interview talking points.
+- **Use Claude Code (in your terminal) for:** Running `flutter create .`, scaffolding files, implementing features sprint-by-sprint, fixing Dart compiler/dependency errors, and writing unit tests directly in your repo.
