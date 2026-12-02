@@ -1,16 +1,16 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'core/app_theme.dart';
-import 'features/dashboard/bloc/dashboard_bloc.dart';
-import 'features/item_category/bloc/item_category_bloc.dart';
-import 'features/main_shell/bloc/main_shell_bloc.dart';
-import 'features/main_shell/view/main_shell_page.dart';
-import 'features/scanner/bloc/scanner_bloc.dart';
-import 'features/settings/bloc/settings_bloc.dart';
-import 'features/shopping_list/bloc/shopping_list_bloc.dart';
 import 'data/repositories/grocery_repository.dart';
 import 'data/repositories/grocery_repository_mock.dart';
+import 'ui/core/themes/app_theme.dart';
+import 'ui/dashboard/bloc/dashboard_bloc.dart';
+import 'ui/item_category/bloc/item_category_bloc.dart';
+import 'ui/main_shell/bloc/main_shell_bloc.dart';
+import 'ui/main_shell/widgets/main_shell_screen.dart';
+import 'ui/scanner/bloc/scanner_bloc.dart';
+import 'ui/settings/bloc/settings_bloc.dart';
+import 'ui/shopping_list/bloc/shopping_list_bloc.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -66,7 +66,7 @@ class BuyLahApp extends StatelessWidget {
                   child: child ?? const SizedBox.shrink(),
                 );
               },
-              home: const MainShellPage(),
+              home: const MainShellScreen(),
             );
           },
         ),

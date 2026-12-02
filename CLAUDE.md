@@ -30,8 +30,8 @@ Follows Flutter's official app architecture ([case study](https://docs.flutter.d
 ```
 lib/
 ├── main.dart                       # runApp + dependency injection (providers)
-├── config/                         # environment, constants, API keys setup
-├── routing/                        # router (when added)
+├── config/                         # (create when needed) environment, constants, API keys setup
+├── routing/                        # (create when needed) router
 ├── ui/
 │   ├── core/
 │   │   ├── themes/                 # app_theme.dart
@@ -51,7 +51,7 @@ lib/
 │   ├── repositories/               # <name>_repository.dart (interface) + <name>_repository_mock.dart / _remote.dart
 │   ├── services/                   # <name>_service.dart (Supabase client, Gemini API, geolocator, ...)
 │   └── model/                      # <api_model>.dart (raw API / DB shapes, if different from domain)
-└── utils/
+└── utils/                          # (create when needed)
 test/                               # mirrors lib/ (e.g. test/ui/dashboard/bloc/dashboard_bloc_test.dart)
 testing/                            # fakes and mocks shared by tests
 ```
@@ -78,7 +78,6 @@ A feature with no screen (e.g. `settings`) only has `bloc/`.
 ### Imports
 Prefer relative imports within `lib/` or consistent package imports matching `pubspec.yaml`. Use `package:material_ui/material_ui.dart` (not the deprecated `package:flutter/material.dart`).
 
-> **Migration note:** the code currently under `lib/features/`, `lib/core/` and `lib/models/` predates this convention. When touching a file, move it to the layout above (see "Folder structure"). Do not mix both layouts for new code.
 
 ---
 

@@ -1,0 +1,1 @@
+enum AppCurrency { myr, sgd }

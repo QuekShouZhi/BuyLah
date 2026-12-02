@@ -1,7 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/app_theme.dart';
-import '../../models/grocery_models.dart';
+import '../../domain/models/app_language.dart';
+import '../../domain/models/freshness_alert.dart';
+import '../../domain/models/grocery_category.dart';
+import '../../domain/models/grocery_transaction.dart';
+import '../../domain/models/item_lookup_result.dart';
+import '../../domain/models/monthly_spend_point.dart';
+import '../../domain/models/receipt_line.dart';
+import '../../domain/models/receipt_scan.dart';
+import '../../domain/models/shopping_list_item.dart';
 import 'grocery_repository.dart';
 
 /// Placeholder data so the UI can be developed before Supabase is connected.
