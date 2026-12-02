@@ -48,3 +48,12 @@ class DashboardReceiptAdded extends DashboardEvent {
   @override
   List<Object?> get props => [storeName, categoryBreakdown];
 }
+
+/// Set the monthly budget limit.
+class DashboardMonthlyBudgetUpdated extends DashboardEvent {
+  final double amount;
+  const DashboardMonthlyBudgetUpdated(this.amount);
+
+  @override
+  List<Object?> get props => [amount];
+}

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/app_language.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/themes/app_theme.dart';
-import '../bloc/dashboard_bloc.dart';
+import '../../dashboard/bloc/dashboard_bloc.dart';
 
 class SpendingChart extends StatefulWidget {
   final AppLanguage lang;
@@ -44,7 +44,8 @@ class _SpendingChartState extends State<SpendingChart> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
+                Expanded(
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
@@ -56,6 +57,7 @@ class _SpendingChartState extends State<SpendingChart> {
                       style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
                     ),
                   ],
+                ),
                 ),
                 Container(
                   padding: const EdgeInsets.all(3),

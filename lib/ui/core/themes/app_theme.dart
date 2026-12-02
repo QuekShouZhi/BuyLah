@@ -18,6 +18,10 @@ class AppTheme {
   static const Color amber500 = Color(0xFFF59E0B); // reminders / voice
   static const Color sky600 = Color(0xFF0284C7); // manual cash / no receipt
 
+  // Price movement: rose = price up, emerald = price drop
+  static const Color rose50 = Color(0xFFFFF1F2);
+  static const Color rose600 = Color(0xFFE11D48);
+
   // Surfaces & text
   static const Color background = Color(0xFFF7F9F8);
   static const Color surface = Color(0xFFFFFFFF);

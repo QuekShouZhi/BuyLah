@@ -1,13 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../domain/models/app_language.dart';
+import '../../core/localization/app_strings.dart';
 import '../../core/themes/app_theme.dart';
 import '../../dashboard/bloc/dashboard_bloc.dart';
 import '../../dashboard/widgets/manual_cash_sheet.dart';
 import '../../main_shell/bloc/main_shell_bloc.dart';
 import '../../settings/bloc/settings_bloc.dart';
-import '../../shopping_list/bloc/shopping_list_bloc.dart';
 import '../bloc/scanner_bloc.dart';
+import 'scanner_item_panel.dart';
 import 'scanner_view_finder.dart';
 
 class ScannerScreen extends StatelessWidget {
@@ -45,6 +47,7 @@ class ScannerScreen extends StatelessWidget {
           return BlocBuilder<ScannerBloc, ScannerState>(
             builder: (context, scanner) {
               return _ScannerLayout(
+                lang: settings.language,
                 currencySymbol: settings.currencySymbol,
                 scanner: scanner,
               );
@@ -57,21 +60,24 @@ class ScannerScreen extends StatelessWidget {
 }
 
 class _ScannerLayout extends StatelessWidget {
+  final AppLanguage lang;
   final String currencySymbol;
   final ScannerState scanner;
 
   const _ScannerLayout({
+    required this.lang,
     required this.currencySymbol,
     required this.scanner,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isLookupMode = scanner.isLookupMode;
+    final isItemMode = scanner.mode == ScannerMode.item;
     final receipt = scanner.receiptPreview;
+    final bloc = context.read<ScannerBloc>();
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
       children: [
         Container(
           padding: const EdgeInsets.all(6),
@@ -84,23 +90,19 @@ class _ScannerLayout extends StatelessWidget {
             children: [
               Expanded(
                 child: _modeButton(
-                  label: '🧾 Scan Receipt',
-                  active: !isLookupMode,
+                  label: '🧾 ${AppStrings.t(lang, 'scanReceipt')}',
+                  active: !isItemMode,
                   activeColor: AppTheme.emerald600,
-                  onTap: () => context
-                      .read<ScannerBloc>()
-                      .add(const ScannerModeChanged(isLookupMode: false)),
+                  onTap: () => bloc.add(const ScannerModeChanged(ScannerMode.receipt)),
                 ),
               ),
               const SizedBox(width: 6),
               Expanded(
                 child: _modeButton(
-                  label: '🔍 AI Item Lookup',
-                  active: isLookupMode,
+                  label: '🔍 ${AppStrings.t(lang, 'scanItem')}',
+                  active: isItemMode,
                   activeColor: const Color(0xFF0F172A),
-                  onTap: () => context
-                      .read<ScannerBloc>()
-                      .add(const ScannerModeChanged(isLookupMode: true)),
+                  onTap: () => bloc.add(const ScannerModeChanged(ScannerMode.item)),
                 ),
               ),
             ],
@@ -108,17 +110,15 @@ class _ScannerLayout extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         ScannerViewFinder(
-          isLookupMode: isLookupMode,
+          mode: scanner.mode,
           currencySymbol: currencySymbol,
           receipt: receipt,
-          lookupResult: scanner.lookupResult,
+          scannedItem: scanner.scannedItem,
         ),
         const SizedBox(height: 16),
-        if (!isLookupMode) ...[
+        if (!isItemMode) ...[
           ElevatedButton.icon(
-            onPressed: receipt == null
-                ? null
-                : () => context.read<ScannerBloc>().add(const ScannerReceiptScanned()),
+            onPressed: receipt == null ? null : () => bloc.add(const ScannerReceiptScanned()),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppTheme.emerald600,
               foregroundColor: Colors.white,
@@ -146,64 +146,24 @@ class _ScannerLayout extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
           ),
-        ] else if (scanner.lookupResult != null) ...[
-          _lookupResultCard(context, scanner),
-        ],
+        ] else if (scanner.scannedItem == null) ...[
+          ElevatedButton.icon(
+            onPressed: () => bloc.add(const ScannerItemScanned()),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0F172A),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            ),
+            icon: const Icon(Icons.center_focus_strong_rounded),
+            label: Text(
+              AppStrings.t(lang, 'scanItem'),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+        ] else
+          ScannerItemPanel(scanner: scanner),
       ],
-    );
-  }
-
-  Widget _lookupResultCard(BuildContext context, ScannerState scanner) {
-    final result = scanner.lookupResult!;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    'GOOGLE AI RESULT',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF1D4ED8),
-                    ),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    context
-                        .read<ShoppingListBloc>()
-                        .add(ShoppingListItemAdded(result.listText, tag: 'AI'));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Added ${result.shortName} to Buy List!')),
-                    );
-                  },
-                  child: const Text('+ Add to List'),
-                ),
-              ],
-            ),
-            Text(
-              result.title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              result.description,
-              style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -216,7 +176,7 @@ class _ScannerLayout extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 11),
+        padding: const EdgeInsets.symmetric(vertical: 13),
         decoration: BoxDecoration(
           color: active ? activeColor : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
@@ -225,7 +185,7 @@ class _ScannerLayout extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w800,
             color: active ? Colors.white : AppTheme.textSecondary,
           ),

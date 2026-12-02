@@ -7,6 +7,11 @@ abstract class SettingsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Detect the country from GPS.
+class SettingsStarted extends SettingsEvent {
+  const SettingsStarted();
+}
+
 class SettingsLanguageChanged extends SettingsEvent {
   final AppLanguage language;
   const SettingsLanguageChanged(this.language);
@@ -15,8 +20,12 @@ class SettingsLanguageChanged extends SettingsEvent {
   List<Object?> get props => [language];
 }
 
-class SettingsCurrencyToggled extends SettingsEvent {
-  const SettingsCurrencyToggled();
+class SettingsCurrencyModeChanged extends SettingsEvent {
+  final CurrencyMode mode;
+  const SettingsCurrencyModeChanged(this.mode);
+
+  @override
+  List<Object?> get props => [mode];
 }
 
 class SettingsLargeTextToggled extends SettingsEvent {

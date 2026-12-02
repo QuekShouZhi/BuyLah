@@ -9,5 +9,7 @@ void main() {
 
     expect(find.text('BuyLah'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Prices'), findsOneWidget);
+    expect(find.text('Ask AI'), findsOneWidget);
   });
 }

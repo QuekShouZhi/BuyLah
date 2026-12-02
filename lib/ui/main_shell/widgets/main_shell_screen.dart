@@ -1,9 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../ai_agent/widgets/ai_agent_screen.dart';
 import '../../core/themes/app_theme.dart';
 import '../../dashboard/widgets/dashboard_screen.dart';
-import '../../item_category/widgets/item_category_screen.dart';
+import '../../prices/widgets/prices_screen.dart';
 import '../../scanner/bloc/scanner_bloc.dart';
 import '../../scanner/widgets/scanner_screen.dart';
 import '../../settings/bloc/settings_bloc.dart';
@@ -41,8 +42,9 @@ class _MainShellLayout extends StatelessWidget {
     required this.currentTab,
   });
 
+  /// The centre camera button always opens the scanner in Scan Receipt mode.
   void _openScanner(BuildContext context) {
-    context.read<ScannerBloc>().add(const ScannerModeChanged(isLookupMode: false));
+    context.read<ScannerBloc>().add(const ScannerModeChanged(ScannerMode.receipt));
     context.read<MainShellBloc>().add(const MainShellTabSelected(MainShellTab.scanner));
   }
 
@@ -58,7 +60,8 @@ class _MainShellLayout extends StatelessWidget {
           DashboardScreen(),
           ShoppingListScreen(),
           ScannerScreen(),
-          ItemCategoryScreen(),
+          PricesScreen(),
+          AiAgentScreen(),
         ],
       ),
       floatingActionButton: FloatingActionButton(

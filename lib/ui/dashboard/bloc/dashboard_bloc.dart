@@ -17,6 +17,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     on<DashboardCategoryFilterChanged>(_onCategoryFilterChanged);
     on<DashboardManualSpendingAdded>(_onManualSpendingAdded);
     on<DashboardReceiptAdded>(_onReceiptAdded);
+    on<DashboardMonthlyBudgetUpdated>(_onMonthlyBudgetUpdated);
   }
 
   Future<void> _onStarted(DashboardStarted event, Emitter<DashboardState> emit) async {
@@ -32,6 +33,14 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
       transactions: transactions,
       sixMonthTrend: trend,
     ));
+  }
+
+  void _onMonthlyBudgetUpdated(
+    DashboardMonthlyBudgetUpdated event,
+    Emitter<DashboardState> emit,
+  ) {
+    if (event.amount <= 0) return;
+    emit(state.copyWith(monthlyBudget: event.amount));
   }
 
   void _onCategoryFilterChanged(

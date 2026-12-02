@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../domain/models/app_language.dart';
 import '../../core/localization/app_strings.dart';
 import '../../core/themes/app_theme.dart';
-import '../../scanner/bloc/scanner_bloc.dart';
 import '../bloc/main_shell_bloc.dart';
 
+/// Home, Buy List, [camera button gap], Prices, Ask AI.
 class MainShellBottomBar extends StatelessWidget {
   final AppLanguage lang;
   final MainShellTab currentTab;
@@ -21,15 +21,8 @@ class MainShellBottomBar extends StatelessWidget {
     context.read<MainShellBloc>().add(MainShellTabSelected(tab));
   }
 
-  void _openAskAi(BuildContext context) {
-    context.read<ScannerBloc>().add(const ScannerModeChanged(isLookupMode: true));
-    _selectTab(context, MainShellTab.scanner);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isLookupMode = context.select((ScannerBloc bloc) => bloc.state.isLookupMode);
-
     return BottomAppBar(
       color: Colors.white,
       surfaceTintColor: Colors.transparent,
@@ -52,18 +45,18 @@ class MainShellBottomBar extends StatelessWidget {
             selected: currentTab == MainShellTab.shoppingList,
             onTap: () => _selectTab(context, MainShellTab.shoppingList),
           ),
-          const SizedBox(width: 48), // Space for the centre camera FAB
+          const SizedBox(width: 48), // Space for the centre camera button
           _navItem(
-            icon: Icons.grid_view_rounded,
-            label: AppStrings.t(lang, 'navCategories'),
-            selected: currentTab == MainShellTab.itemCategory,
-            onTap: () => _selectTab(context, MainShellTab.itemCategory),
+            icon: Icons.trending_up_rounded,
+            label: AppStrings.t(lang, 'navPrices'),
+            selected: currentTab == MainShellTab.prices,
+            onTap: () => _selectTab(context, MainShellTab.prices),
           ),
           _navItem(
             icon: Icons.auto_awesome_rounded,
             label: AppStrings.t(lang, 'navAskAi'),
-            selected: currentTab == MainShellTab.scanner && isLookupMode,
-            onTap: () => _openAskAi(context),
+            selected: currentTab == MainShellTab.aiAgent,
+            onTap: () => _selectTab(context, MainShellTab.aiAgent),
           ),
         ],
       ),

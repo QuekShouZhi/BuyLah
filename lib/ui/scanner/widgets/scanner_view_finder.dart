@@ -2,19 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../domain/models/item_lookup_result.dart';
 import '../../../domain/models/receipt_scan.dart';
+import '../bloc/scanner_bloc.dart';
 
 class ScannerViewFinder extends StatelessWidget {
-  final bool isLookupMode;
+  final ScannerMode mode;
   final String currencySymbol;
   final ReceiptScan? receipt;
-  final ItemLookupResult? lookupResult;
+  final ItemLookupResult? scannedItem;
 
   const ScannerViewFinder({
     super.key,
-    required this.isLookupMode,
+    required this.mode,
     required this.currencySymbol,
     required this.receipt,
-    required this.lookupResult,
+    required this.scannedItem,
   });
 
   @override
@@ -26,7 +27,7 @@ class ScannerViewFinder extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
       ),
       alignment: Alignment.center,
-      child: isLookupMode ? _buildLookupPreview() : _buildReceiptPreview(),
+      child: mode == ScannerMode.item ? _buildItemPreview() : _buildReceiptPreview(),
     );
   }
 
@@ -58,9 +59,21 @@ class ScannerViewFinder extends StatelessWidget {
     );
   }
 
-  Widget _buildLookupPreview() {
-    final result = lookupResult;
-    if (result == null) return const CircularProgressIndicator();
+  Widget _buildItemPreview() {
+    final result = scannedItem;
+    if (result == null) {
+      return const Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.center_focus_strong_rounded, color: Color(0xFF6EE7B7), size: 64),
+          SizedBox(height: 8),
+          Text(
+            'Point at an item and tap Scan',
+            style: TextStyle(color: Color(0xFF6EE7B7), fontWeight: FontWeight.w700),
+          ),
+        ],
+      );
+    }
 
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/app_language.dart';
-import '../../domain/models/freshness_alert.dart';
 import '../../domain/models/grocery_category.dart';
 import '../../domain/models/grocery_transaction.dart';
 import '../../domain/models/item_lookup_result.dart';
@@ -9,6 +8,7 @@ import '../../domain/models/monthly_spend_point.dart';
 import '../../domain/models/receipt_line.dart';
 import '../../domain/models/receipt_scan.dart';
 import '../../domain/models/shopping_list_item.dart';
+import '../../domain/models/shopping_list_note.dart';
 import 'grocery_repository.dart';
 
 /// Placeholder data so the UI can be developed before Supabase is connected.
@@ -134,12 +134,41 @@ class GroceryRepositoryMock implements GroceryRepository {
       ];
 
   @override
-  Future<List<ShoppingListItem>> getShoppingList() async => const [
-        ShoppingListItem(id: '1', text: '🥛 Farm Fresh Milk (2L)', isDone: false, tag: 'Dairy'),
-        ShoppingListItem(id: '2', text: '🧄 Garlic & Red Onions', isDone: false, tag: 'Produce'),
-        ShoppingListItem(id: '3', text: '🍗 Chicken Wing for Curry', isDone: false, tag: 'Meat'),
-        ShoppingListItem(id: '4', text: '🧻 Kitchen Towel Roll', isDone: false, tag: 'Home'),
-        ShoppingListItem(id: '5', text: '🍞 Wholemeal Bread', isDone: true, tag: 'Auto-checked'),
+  Future<List<ShoppingListNote>> getShoppingNotes() async => const [
+        ShoppingListNote(
+          id: 'note1',
+          title: 'Weekly Groceries',
+          storeName: 'NTUC FairPrice',
+          dateLabel: 'Today',
+          items: [
+            ShoppingListItem(id: 'n1i1', text: '🥛 Farm Fresh Milk (2L)', isDone: true, tag: 'Dairy'),
+            ShoppingListItem(id: 'n1i2', text: '🍞 Wholemeal Bread', isDone: true, tag: 'Bakery'),
+            ShoppingListItem(id: 'n1i3', text: '🧄 Garlic & Red Onions', isDone: false, tag: 'Produce'),
+            ShoppingListItem(id: 'n1i4', text: '🍗 Chicken Wing for Curry', isDone: false, tag: 'Meat'),
+            ShoppingListItem(id: 'n1i5', text: '🧻 Kitchen Towel Roll', isDone: false, tag: 'Home'),
+          ],
+        ),
+        ShoppingListNote(
+          id: 'note2',
+          title: 'Pasar Pagi Run',
+          storeName: 'Pasar Pagi',
+          dateLabel: 'Saturday',
+          items: [
+            ShoppingListItem(id: 'n2i1', text: '🥬 Kai Lan', isDone: false, tag: 'Produce'),
+            ShoppingListItem(id: 'n2i2', text: '🐟 Ikan Kembung', isDone: false, tag: 'Seafood'),
+            ShoppingListItem(id: 'n2i3', text: '🥭 Mango (2 pcs)', isDone: false, tag: 'Fruit'),
+          ],
+        ),
+        ShoppingListNote(
+          id: 'note3',
+          title: 'Household Top-up',
+          storeName: '99 Speedmart',
+          dateLabel: 'Next week',
+          items: [
+            ShoppingListItem(id: 'n3i1', text: '🧴 Dish Soap', isDone: true, tag: 'Home'),
+            ShoppingListItem(id: 'n3i2', text: '🧼 Laundry Detergent', isDone: false, tag: 'Home'),
+          ],
+        ),
       ];
 
   @override
@@ -148,12 +177,6 @@ class GroceryRepositoryMock implements GroceryRepository {
         '🥬 Kai Lan',
         '🧴 Dish Soap',
         '🍚 Jasmine Rice',
-      ];
-
-  @override
-  Future<List<FreshnessAlert>> getFreshnessAlerts() async => const [
-        FreshnessAlert(icon: '🥬', name: 'Baby Spinach', daysLeft: 2),
-        FreshnessAlert(icon: '🥛', name: 'Farm Fresh Milk', daysLeft: 4),
       ];
 
   @override

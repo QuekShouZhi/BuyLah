@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/localization/app_strings.dart';
 import '../../core/themes/app_theme.dart';
-import '../../settings/bloc/settings_bloc.dart';
+import '../bloc/settings_bloc.dart';
 
 class GeofenceCard extends StatelessWidget {
   final SettingsState settings;

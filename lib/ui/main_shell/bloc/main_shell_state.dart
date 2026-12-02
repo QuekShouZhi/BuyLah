@@ -1,7 +1,7 @@
 part of 'main_shell_bloc.dart';
 
 /// Order matches the children of the shell's IndexedStack.
-enum MainShellTab { dashboard, shoppingList, scanner, itemCategory }
+enum MainShellTab { dashboard, shoppingList, scanner, prices, aiAgent }
 
 class MainShellState extends Equatable {
   final MainShellTab currentTab;

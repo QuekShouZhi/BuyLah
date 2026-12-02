@@ -37,7 +37,7 @@ lib/
 │   │   ├── themes/                 # app_theme.dart
 │   │   ├── localization/           # app_strings.dart (EN / ZH / MS)
 │   │   └── ui/                     # shared widgets used by several features
-│   └── <feature_name>/             # dashboard, shopping_list, item_category, scanner, ...
+│   └── <feature_name>/             # dashboard, analytics, shopping_list, prices, scanner, ai_agent, settings, profile, notifications, main_shell
 │       ├── bloc/
 │       │   ├── <feature>_bloc.dart     # BLoC: business logic, handles events, emits states
 │       │   ├── <feature>_event.dart    # Events (triggers), `part of '<feature>_bloc.dart'`
@@ -55,19 +55,28 @@ lib/
 test/                               # mirrors lib/ (e.g. test/ui/dashboard/bloc/dashboard_bloc_test.dart)
 testing/                            # fakes and mocks shared by tests
 ```
-A feature with no screen (e.g. `settings`) only has `bloc/`.
+A feature with no bloc (e.g. `analytics`) only has `widgets/` and reads another feature's bloc state.
+
+### App structure (tabs and pages)
+- **Bottom nav:** Home, Buy List, [centre Camera button], Prices, Ask AI (`MainShellTab`: dashboard, shoppingList, scanner, prices, aiAgent).
+- **App bar:** left = avatar + greeting + BuyLah + GPS country badge (opens Profile); right = notification bell with unread dot (opens Notifications) and settings gear (opens Settings).
+- **Pushed pages:** `analytics` (donut + 6-month charts, opened from the Home spending card), `settings`, `profile`, `notifications`.
+- **Buy List:** many notes (`ShoppingListNote`); index of note cards with progress, tap opens that note's checklist.
+- **Prices:** searchable product price tracker with All / Up / Down filters; a card expands to a price-history line chart and a store comparison.
+- **Scanner:** modes `receipt` (OCR) and `item` (identify + Q&A). **Ask AI:** chat agent that answers from the user's budget and price data.
+- Currency is `CurrencyMode.auto` (from GPS country) with a manual MYR/SGD override in Settings. Every scrolling list keeps at least 110px bottom padding so the camera button never covers content.
 
 ### Naming
-- Files are `snake_case`; class names mirror the file name in PascalCase. `item_category_bloc.dart` → `ItemCategoryBloc`, `ItemCategoryEvent`, `ItemCategoryState`; `item_category_screen.dart` → `ItemCategoryScreen`; `category_card.dart` → `CategoryCard` (no `_widget` suffix).
+- Files are `snake_case`; class names mirror the file name in PascalCase. `shopping_list_bloc.dart` → `ShoppingListBloc`, `ShoppingListEvent`, `ShoppingListState`; `shopping_list_screen.dart` → `ShoppingListScreen`; `price_product_card.dart` → `PriceProductCard` (no `_widget` suffix).
 - Events are named `<Feature><Thing><PastTenseVerb>`, e.g. `ShoppingListItemAdded`. Each bloc loads its data with a `<Feature>Started` event.
 - Repositories: interface `GroceryRepository`; implementations add a suffix, e.g. `GroceryRepositoryMock` now, `GroceryRepositoryRemote` (Supabase) later.
 
 ### Layer rules
-- **Screen (UI):** knows only its own bloc (plus `SettingsBloc` for language/currency). It never calls a repository or service.
+- **Screen (UI):** knows its own bloc plus `SettingsBloc` (language/currency). A screen may also read another feature's bloc state when it only presents that data (e.g. `AnalyticsScreen` reads `DashboardState`). It never calls a repository or service.
 - **BLoC:** belongs to one feature and depends on one or more repositories, passed in the constructor and stored in private final fields (`required this._repository`).
 - **Repository:** the single source of truth for a type of data; depends on services via the constructor; can be used by many blocs.
 - **Service:** wraps one external source; used by many repositories and knows nothing about them.
-- **No data in the UI:** widgets never hold dummy or business data. They read bloc state and dispatch events. Placeholder data lives only in `GroceryRepositoryMock`.
+- **No data in the UI:** widgets never hold dummy or business data. They read bloc state and dispatch events. Placeholder data lives only in the `*Mock` repositories.
 - Cross-feature actions (e.g. a scanned receipt updating the dashboard and switching tab) are wired in the screen with `BlocListener` or a callback, not inside child widgets.
 - Local `setState` is only for ephemeral UI (text controllers, selected chip, chart toggle).
 
@@ -130,7 +139,7 @@ Keep a `/analytics` directory inside the repo containing:
 
 ## 6. Fast-Track Build Roadmap (2–3 Weeks)
 - **Sprint 1 (Days 1–3) — App Shell & Dashboard:**
-  - Run `flutter create .`, set up folder structure (`ui/dashboard`, `ui/shopping_list`, `ui/item_category`, `ui/scanner`, `ui/analytics`).
+  - Run `flutter create .`, set up folder structure (`ui/dashboard`, `ui/shopping_list`, `ui/prices`, `ui/scanner`, `ui/ai_agent`, `ui/analytics`).
   - Implement Theme, EN/ZH/BM localization, MYR/SGD toggle, Bottom Nav, and interactive Donut + 6-Month Bar charts (`fl_chart`).
 - **Sprint 2 (Days 4–7) — Database, Manual Cash & Buy List:**
   - Connect Supabase PostgreSQL with the normalized schema above.
